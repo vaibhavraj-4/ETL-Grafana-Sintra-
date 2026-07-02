@@ -1,0 +1,68 @@
+# ===== SECRETS — NEVER COMMIT =====
+config.yaml
+**/config.yaml
+!config.yaml.example
+!**/config.yaml.example
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# ===== BACKUP / SAVE FILES =====
+*.bak
+*.bak.*
+*.bak_*
+*.save
+*.before-fix*
+backups/
+**/backups/
+
+# ===== NESTED GIT / MISC =====
+.git/
+**/.git/
+*.orig
+
+# ===== RUNTIME / DATA =====
+last_run.txt
+**/last_run.txt
+*.csv
+
+# ===== LOGS =====
+logs/
+**/logs/
+*.log
+*.log.*
+*.gz
+
+# ===== PYTHON =====
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# ===== KEYS (safety net) =====
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+credentials.json
+secrets.json
+
+# ===== OS / EDITOR =====
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Numbered/suffixed backups (bak2, bak29, etc.)
+*.bak[0-9]*
+*.bak*
+config.yaml.*
+**/config.yaml.*
+!config.yaml.example
+!**/config.yaml.example

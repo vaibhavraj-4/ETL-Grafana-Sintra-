@@ -1,0 +1,22 @@
+[Unit]
+Description=SINTRA Admin Control API
+Documentation=https://docs.example.com/sintra/admin
+After=network.target influxdb.service
+Wants=influxdb.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/sintra-admin
+ExecStart=/usr/bin/python3 -m uvicorn api.main:app --host 127.0.0.1 --port 8765
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+# Resource limits — this is a small service, no need for much
+MemoryMax=256M
+CPUQuota=50%
+
+[Install]
+WantedBy=multi-user.target

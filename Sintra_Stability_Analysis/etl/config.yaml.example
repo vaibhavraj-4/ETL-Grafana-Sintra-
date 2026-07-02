@@ -1,0 +1,124 @@
+# ═══════════════════════════════════════════════════════════════
+# SINTRA Stability Analysis — Pipeline Configuration
+# Single source of truth. All parameters live here.
+# ═══════════════════════════════════════════════════════════════
+
+# ───────────────────────────────────────────────────────────────
+# REQUIRED — Unit conversion
+# ───────────────────────────────────────────────────────────────
+conversion_factor: 10              # raw cm → mm
+
+# ───────────────────────────────────────────────────────────────
+# REQUIRED — Classification thresholds (jitter_3d in mm)
+# Per Milestone 1 approved formulas.
+# ───────────────────────────────────────────────────────────────
+green_threshold_mm: 30
+yellow_threshold_mm: 80
+
+# ───────────────────────────────────────────────────────────────
+# REQUIRED — Jump thresholds (mm)
+# Per Milestone 1 approved formulas.
+# ───────────────────────────────────────────────────────────────
+jump_threshold_50mm: 50
+jump_threshold_100mm: 100
+jump_threshold_200mm: 200
+
+# ───────────────────────────────────────────────────────────────
+# REQUIRED — Stability score weights (MS1 approved)
+# Final score = 100 − (jitter_3d × W_jitter)
+#                   − (jump_count_100mm × W_jump)
+#                   − (capped_gap × W_gap)
+# ───────────────────────────────────────────────────────────────
+weight_jitter: 1.25
+weight_jump: 10.0
+weight_gap: 1.30
+gap_cap_seconds: 30                # caps max_gap before applying weight
+
+# ───────────────────────────────────────────────────────────────
+# REQUIRED — Minimum data requirement
+# Windows with fewer raw points are flagged UNKNOWN, not classified.
+# ───────────────────────────────────────────────────────────────
+min_point_count: 3
+
+# ═══════════════════════════════════════════════════════════════
+# SOURCE LAYER
+# ═══════════════════════════════════════════════════════════════
+
+# REQUIRED — Source selector
+# Options: 'influxdb' (default for production) or 'api'
+source_type: 'influxdb'
+
+# Source InfluxDB (SINFOSY data copy). Required when source_type=influxdb.
+source_influx_url: 'https://idb3.sinfosy.com:443'
+source_influx_token: "<YOUR_SOURCE_INFLUX_TOKEN>"
+source_influx_org: 'SINFOSY'
+source_influx_bucket: "<YOUR_SOURCE_INFLUX_BUCKET>"
+source_influx_measurement: 'sintra-loc26'
+
+# Lookback window for non-incremental runs (--force or first-ever run).
+# Incremental runs use last_run.txt instead.
+source_lookback_hours: 72
+
+# Source REST API. Used when source_type=api, and always used for
+# zone enrichment via Tile38 (get_geofence). Bearer auth.
+api_base_url: 'https://sintra.sinfosy.com'
+api_username: "<YOUR_API_USERNAME>"
+api_password: "<YOUR_API_PASSWORD>"
+
+# ═══════════════════════════════════════════════════════════════
+# TARGET LAYER (REQUIRED)
+# Local InfluxDB v2 — receives the prepared datasets.
+# ═══════════════════════════════════════════════════════════════
+target_influx_url: 'http://localhost:8086'
+target_influx_token: "<YOUR_TARGET_INFLUX_TOKEN>"
+target_influx_org: 'sintra'
+target_influx_bucket: "<YOUR_TARGET_INFLUX_BUCKET>"
+
+# ═══════════════════════════════════════════════════════════════
+# OPTIONAL — Robustness settings
+# All keys below are optional. Defaults shown match values in code.
+# Override only if you need to adjust for your environment.
+# ═══════════════════════════════════════════════════════════════
+
+# ─── InfluxDB client timeouts (milliseconds) ───
+# Source: bigger because remote queries can be large (700k+ points).
+# Target: bumped from library default (~10s) to handle WAL pressure
+# on busy local servers.
+source_influx_timeout_ms: 120000   # 2 min — remote, big queries
+target_influx_timeout_ms: 60000    # 1 min — local writes
+
+# ─── Stage 1 retry policy ───
+# Wraps source reads with exponential backoff for transient network
+# blips. Both Stage 1 and Stage 7 raw-read calls use this.
+read_max_attempts: 3                # total attempts (1 initial + 2 retries)
+read_initial_backoff_seconds: 10    # doubles each retry: 10s → 20s → 40s
+
+# ─── Stage 6 write batching ───
+# Splits each measurement's write into chunks. Prevents InfluxDB
+# engine timeouts under WAL pressure on large payloads.
+# Same batching is reused inside write_asset_current_state.
+target_influx_write_batch_size: 5000   # points per HTTP write request
+influx_inter_batch_sleep_ms: 50        # sleep between batches (ms)
+
+# ─── API source concurrency (only used when source_type=api) ───
+# Sinfosy confirmed no batch endpoint, so the API source fans out
+# per-container with controlled parallelism.
+# 5 workers × 100ms per-worker delay → ~50 req/s combined ceiling.
+api_max_workers: 5
+api_request_delay_ms: 100
+
+# ─── Historical stability lookback (asset_current_state fallback) ───
+# When the current 1-min window has no classified stability for an
+# asset, the ETL falls back to the most recent classified score
+# within this lookback window. 7 days handles weekend gaps.
+historical_stability_lookback_days: 7
+
+# ─── Visibility thresholds (seconds since last seen) ───
+# Used in compute_asset_current_state to assign visibility_status.
+# Defaults reflect the values agreed with Karsten.
+# (Optional — if omitted, hard-coded defaults in code apply.)
+visibility_visible_seconds: 60               # ≤60s          → VISIBLE
+visibility_recently_missing_seconds: 300     # ≤5min         → RECENTLY_MISSING
+visibility_missing_seconds: 1800             # ≤30min        → MISSING
+                                             # >30min        → LOST
+

@@ -1,0 +1,40 @@
+# ===== SECRETS — NEVER commit =====
+config.yaml
+**/config.yaml
+.env
+.env.*
+!.env.example
+
+# Allow only the example
+!config.yaml.example
+!**/config.yaml.example
+
+# ===== Runtime state =====
+last_run.txt
+
+# ===== Backups =====
+*.bak
+*.bak.*
+
+# ===== Output data =====
+*.csv
+
+# ===== Logs =====
+logs/
+*.log
+*.log.*.gz
+
+# ===== Python =====
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# ===== Editor =====
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store

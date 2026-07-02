@@ -1,0 +1,9 @@
+# SINTRA Admin Control API
+# Python 3.12 — pinned for reproducibility
+
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+ruamel.yaml==0.18.6          # YAML round-trip preserving comments
+pydantic==2.9.2
+influxdb-client==1.46.0      # writes to sintra_admin bucket
+python-dotenv==1.0.1         # reads .env for tokens

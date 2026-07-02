@@ -1,0 +1,33 @@
+# Secrets
+.env
+
+# Runtime artifacts
+backups/*.bak
+*.log
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+venv/
+.venv/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Backup/save files (added — our patch backups must never be committed)
+*.bak
+*.bak.*
+*.bak_*
+*.save
+backups/
+
+# Backup/save files (patch backups must never be committed)
+*.bak
+*.bak.*
+*.bak_*
+*.save
+backups/
